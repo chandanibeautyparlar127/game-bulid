@@ -1,244 +1,156 @@
-* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; font-family: 'Nunito', sans-serif; }
+// ============================================================
+// SVG ART LIBRARY — Hand-crafted Township-style graphics
+// ============================================================
+const SVG = {
+  // Grass tile — isometric diamond with texture
+  grass: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="grassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#8ed860"/>
+        <stop offset="100%" stop-color="#6bbf43"/>
+      </linearGradient>
+      <radialGradient id="grassHighlight" cx="30%" cy="25%" r="50%">
+        <stop offset="0%" stop-color="#a8e878" stop-opacity="0.7"/>
+        <stop offset="100%" stop-color="#8ed860" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <polygon points="50,12 92,50 50,88 8,50" fill="url(#grassGrad)" stroke="#5aa83a" stroke-width="2"/>
+    <polygon points="50,12 92,50 50,88 8,50" fill="url(#grassHighlight)"/>
+    <!-- grass tufts -->
+    <g stroke="#4a9e2a" stroke-width="1.2" fill="none" opacity="0.7">
+      <path d="M 25,50 Q 27,45 29,50"/>
+      <path d="M 40,35 Q 42,30 44,35"/>
+      <path d="M 60,55 Q 62,50 64,55"/>
+      <path d="M 70,42 Q 72,37 74,42"/>
+      <path d="M 35,65 Q 37,60 39,65"/>
+    </g>
+    <!-- small flowers -->
+    <g opacity="0.9">
+      <circle cx="55" cy="30" r="1.5" fill="#fff"/>
+      <circle cx="55" cy="30" r="0.7" fill="#ffd166"/>
+      <circle cx="30" cy="55" r="1.5" fill="#fff"/>
+      <circle cx="30" cy="55" r="0.7" fill="#ff6b8a"/>
+    </g>
+  </svg>`,
 
-html, body { height: 100%; overflow: hidden; background: #2a1a0a; }
+  // Locked tile — dark tile with lock
+  locked: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="lockGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#6a6a6a"/>
+        <stop offset="100%" stop-color="#4a4a4a"/>
+      </linearGradient>
+    </defs>
+    <polygon points="50,12 92,50 50,88 8,50" fill="url(#lockGrad)" stroke="#3a3a3a" stroke-width="2"/>
+    <!-- Lock body -->
+    <rect x="42" y="46" width="16" height="14" rx="2" fill="#c0c0c0" stroke="#5a5a5a" stroke-width="1.5"/>
+    <!-- Lock shackle -->
+    <path d="M 45,46 L 45,40 Q 45,36 50,36 Q 55,36 55,40 L 55,46" fill="none" stroke="#c0c0c0" stroke-width="2.5"/>
+    <!-- Keyhole -->
+    <circle cx="50" cy="53" r="1.5" fill="#5a5a5a"/>
+    <rect x="49.3" y="53" width="1.4" height="3" fill="#5a5a5a"/>
+  </svg>`,
 
-#app { width: 100%; height: 100vh; position: relative; overflow: hidden; }
+  // Farm tile — brown soil with furrows
+  farm: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="soilGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#a67c52"/>
+        <stop offset="100%" stop-color="#7a5735"/>
+      </linearGradient>
+    </defs>
+    <polygon points="50,12 92,50 50,88 8,50" fill="url(#soilGrad)" stroke="#5a3f25" stroke-width="2"/>
+    <!-- Furrows -->
+    <g stroke="#5a3f25" stroke-width="1.5" opacity="0.6">
+      <line x1="25" y1="42" x2="45" y2="30"/>
+      <line x1="35" y1="52" x2="55" y2="40"/>
+      <line x1="45" y1="62" x2="65" y2="50"/>
+      <line x1="55" y1="72" x2="75" y2="60"/>
+    </g>
+    <!-- Soil dots -->
+    <g fill="#5a3f25" opacity="0.5">
+      <circle cx="30" cy="50" r="1"/>
+      <circle cx="48" cy="42" r="1"/>
+      <circle cx="60" cy="58" r="1"/>
+      <circle cx="70" cy="50" r="1"/>
+    </g>
+  </svg>`,
 
-.hidden { display: none !important; }
+  // Wheat growing (sprout)
+  wheatGrowing: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="50,12 92,50 50,88 8,50" fill="#a67c52" stroke="#5a3f25" stroke-width="2"/>
+    <polygon points="50,25 80,50 50,75 20,50" fill="#8b6b3a" opacity="0.8"/>
+    <!-- Sprout -->
+    <line x1="50" y1="55" x2="50" y2="40" stroke="#4a9e2a" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="44" cy="42" rx="6" ry="3.5" fill="#6bcf3a" transform="rotate(-30 44 42)"/>
+    <ellipse cx="56" cy="42" rx="6" ry="3.5" fill="#6bcf3a" transform="rotate(30 56 42)"/>
+  </svg>`,
 
-/* ===== START ===== */
-.screen { position: absolute; inset: 0; }
-#screen-start {
-  background: linear-gradient(180deg, #87ceeb 0%, #b8e6f0 45%, #9fd870 100%);
-  display: flex; align-items: center; justify-content: center;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Ccircle cx='20' cy='30' r='2' fill='%23ffffff' opacity='0.3'/%3E%3C/svg%3E");
-}
-.start-inner { text-align: center; padding: 20px; }
-.logo {
-  font-family: 'Fredoka', sans-serif;
-  font-size: clamp(32px, 8vw, 60px);
-  font-weight: 700;
-  color: #fff;
-  text-shadow: 0 2px 0 #b8860b, 4px 4px 0 #d4467e, 0 0 30px rgba(255,255,255,0.6);
-  letter-spacing: 2px; margin-bottom: 10px;
-}
-.subtitle { color: #fff; font-size: 16px; font-weight: 700; text-shadow: 2px 2px 0 rgba(0,0,0,0.25); margin-bottom: 30px; }
-#instaInput {
-  width: 100%; max-width: 320px; padding: 16px 20px;
-  border-radius: 20px; border: 4px solid #fff;
-  background: rgba(255,255,255,0.95); font-size: 17px; font-weight: 700;
-  text-align: center; margin-bottom: 20px; outline: none;
-  color: #3a2a1a; box-shadow: 0 6px 0 rgba(0,0,0,0.15);
-}
-#instaInput:focus { border-color: #ffd166; }
-.btn-primary {
-  background: linear-gradient(180deg, #7ed957 0%, #5ab840 100%);
-  color: #fff; border: none; padding: 18px 55px;
-  font-size: 20px; font-weight: 900; border-radius: 24px;
-  cursor: pointer; box-shadow: 0 8px 0 #3a8a2a, 0 12px 30px rgba(0,0,0,0.3);
-  letter-spacing: 1px; font-family: 'Fredoka', sans-serif;
-}
-.btn-primary:active { transform: translateY(4px); box-shadow: 0 4px 0 #3a8a2a; }
-.start-note { color: #fff; font-size: 12px; font-weight: 700; margin-top: 16px; text-shadow: 1px 1px 0 rgba(0,0,0,0.2); }
+  // Wheat ready — golden wheat stalks
+  wheatReady: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="50,12 92,50 50,88 8,50" fill="#a67c52" stroke="#5a3f25" stroke-width="2"/>
+    <polygon points="50,25 80,50 50,75 20,50" fill="#8b6b3a" opacity="0.8"/>
+    <!-- Wheat stalks -->
+    <g>
+      <line x1="42" y1="65" x2="42" y2="30" stroke="#b8962e" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="42" cy="28" rx="4" ry="7" fill="#ffd166" stroke="#b8860b" stroke-width="1"/>
+      <line x1="50" y1="68" x2="50" y2="28" stroke="#b8962e" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="50" cy="26" rx="4" ry="7" fill="#ffd166" stroke="#b8860b" stroke-width="1"/>
+      <line x1="58" y1="65" x2="58" y2="30" stroke="#b8962e" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="58" cy="28" rx="4" ry="7" fill="#ffd166" stroke="#b8860b" stroke-width="1"/>
+    </g>
+  </svg>`,
 
-/* ===== GAME ===== */
-#screen-game {
-  display: flex; flex-direction: column;
-  background: linear-gradient(180deg, #7ec8e8 0%, #b8e6f0 35%, #8ed860 70%, #6bbf43 100%);
-  position: relative;
-}
-#screen-game::before {
-  content: "";
-  position: absolute; inset: 0;
-  background-image: 
-    radial-gradient(circle at 10% 15%, rgba(255,255,255,0.4) 2px, transparent 3px),
-    radial-gradient(circle at 80% 10%, rgba(255,255,255,0.3) 2px, transparent 3px),
-    radial-gradient(circle at 50% 25%, rgba(255,255,255,0.25) 1px, transparent 2px);
-  pointer-events: none;
-  z-index: 0;
-}
+  // Corn growing
+  cornGrowing: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="50,12 92,50 50,88 8,50" fill="#a67c52" stroke="#5a3f25" stroke-width="2"/>
+    <polygon points="50,25 80,50 50,75 20,50" fill="#8b6b3a" opacity="0.8"/>
+    <line x1="50" y1="60" x2="50" y2="42" stroke="#4a9e2a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 50,50 Q 42,45 40,52" fill="none" stroke="#6bcf3a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 50,50 Q 58,45 60,52" fill="none" stroke="#6bcf3a" stroke-width="3" stroke-linecap="round"/>
+  </svg>`,
 
-/* Top HUD */
-.top-hud {
-  position: absolute; top: 10px; left: 10px; right: 10px;
-  display: flex; justify-content: space-between; align-items: flex-start;
-  gap: 8px; z-index: 20; pointer-events: none;
-}
-.top-hud > * { pointer-events: auto; }
-.hud-left { display: flex; flex-direction: column; gap: 6px; }
-.hud-right { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-.hud-pill {
-  background: linear-gradient(180deg, #fff8e7 0%, #ffe8c0 100%);
-  border: 3px solid #d4a017; border-radius: 14px; padding: 6px 12px;
-  box-shadow: 0 3px 0 #b8860b, 0 5px 12px rgba(0,0,0,0.2);
-  display: flex; align-items: center; gap: 6px;
-}
-.hud-icon { font-size: 18px; }
-.hud-text { display: flex; flex-direction: column; line-height: 1; }
-.hud-label { font-size: 9px; font-weight: 900; color: #8a6a2a; text-transform: uppercase; letter-spacing: 0.5px; }
-.hud-value { font-size: 15px; font-weight: 900; color: #d4467e; }
-.hud-pill.coins .hud-value { color: #d49a00; }
-.hud-pill.cash .hud-value { color: #8e44ad; }
-.hud-pill.pop .hud-value { color: #2e7d32; }
+  // Corn ready
+  cornReady: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="50,12 92,50 50,88 8,50" fill="#a67c52" stroke="#5a3f25" stroke-width="2"/>
+    <polygon points="50,25 80,50 50,75 20,50" fill="#8b6b3a" opacity="0.8"/>
+    <!-- Corn plant -->
+    <line x1="50" y1="70" x2="50" y2="30" stroke="#4a9e2a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 50,45 Q 38,40 35,48 Q 40,52 50,48" fill="#6bcf3a" stroke="#4a9e2a" stroke-width="1"/>
+    <path d="M 50,45 Q 62,40 65,48 Q 60,52 50,48" fill="#6bcf3a" stroke="#4a9e2a" stroke-width="1"/>
+    <!-- Corn cob -->
+    <ellipse cx="50" cy="42" rx="5" ry="10" fill="#ffd166" stroke="#b8860b" stroke-width="1"/>
+    <g stroke="#b8860b" stroke-width="0.8">
+      <line x1="46" y1="38" x2="54" y2="38"/>
+      <line x1="46" y1="42" x2="54" y2="42"/>
+      <line x1="46" y1="46" x2="54" y2="46"/>
+    </g>
+  </svg>`,
 
-.xp-bar {
-  position: relative; background: rgba(0,0,0,0.4);
-  border-radius: 999px; height: 16px; width: 140px;
-  overflow: hidden; border: 2px solid #fff;
-}
-.xp-fill { height: 100%; background: linear-gradient(90deg, #ffd166, #ffb840); width: 0%; transition: width 0.3s; }
-.xp-text {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  font-size: 10px; font-weight: 900; color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
-}
+  // Carrot growing
+  carrotGrowing: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="50,12 92,50 50,88 8,50" fill="#a67c52" stroke="#5a3f25" stroke-width="2"/>
+    <polygon points="50,25 80,50 50,75 20,50" fill="#8b6b3a" opacity="0.8"/>
+    <path d="M 50,60 L 50,48" stroke="#4a9e2a" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M 50,48 Q 44,44 42,50 M 50,48 Q 56,44 58,50 M 50,48 L 50,42" stroke="#6bcf3a" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </svg>`,
 
-/* World */
-.world-wrap {
-  position: absolute; inset: 0; overflow: auto;
-  padding-top: 80px; padding-bottom: 90px;
-  display: flex; align-items: center; justify-content: center;
-  z-index: 1;
-}
-.world {
-  display: grid; gap: 2px; padding: 20px;
-  perspective: 1200px;
-  transform: rotateX(0deg);
-}
+  // Carrot ready
+  carrotReady: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="50,12 92,50 50,88 8,50" fill="#a67c52" stroke="#5a3f25" stroke-width="2"/>
+    <polygon points="50,25 80,50 50,75 20,50" fill="#8b6b3a" opacity="0.8"/>
+    <!-- Carrot -->
+    <polygon points="50,55 44,70 50,72 56,70" fill="#ff8a3a" stroke="#d4661a" stroke-width="1.5"/>
+    <path d="M 46,60 L 54,60 M 48,65 L 52,65" stroke="#d4661a" stroke-width="1"/>
+    <!-- Leaves -->
+    <path d="M 50,55 Q 44,48 42,54 M 50,55 Q 56,48 58,54 M 50,55 L 50,46" stroke="#6bcf3a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </svg>`,
 
-/* === ISOMETRIC CELLS === */
-.cell {
-  width: 92px; height: 92px; position: relative; cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-  transition: transform 0.15s;
-  overflow: visible;
-}
-.cell:active { transform: scale(0.95); z-index: 10; }
-.cell svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.3)); }
-.cell .emoji { display: none; }
-
-/* Badge */
-.cell .badge {
-  position: absolute; top: -4px; right: -4px;
-  background: #ff3b6b; color: #fff; font-size: 11px; font-weight: 900;
-  padding: 3px 7px; border-radius: 999px; border: 2px solid #fff;
-  min-width: 20px; text-align: center; z-index: 5;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-}
-.cell .badge.ready { background: #7ed957; }
-.cell .badge.info { background: #4aa8c0; }
-
-/* Progress bar */
-.cell .progress {
-  position: absolute; bottom: 6px; left: 12px; right: 12px; height: 8px;
-  background: rgba(0,0,0,0.55); border-radius: 999px; overflow: hidden;
-  border: 1.5px solid rgba(255,255,255,0.6); z-index: 4;
-}
-.cell .progress-fill {
-  height: 100%; background: linear-gradient(90deg, #7ed957, #ffd166);
-  width: 0%; transition: width 0.25s; border-radius: 999px;
-}
-
-/* Ready glow */
-@keyframes readyPulse {
-  0%, 100% { filter: drop-shadow(0 3px 4px rgba(0,0,0,0.3)) drop-shadow(0 0 8px rgba(126,217,87,0.6)); }
-  50% { filter: drop-shadow(0 3px 4px rgba(0,0,0,0.3)) drop-shadow(0 0 18px rgba(126,217,87,1)); }
-}
-.cell.ready svg { animation: readyPulse 1.2s infinite; }
-
-/* Bottom bar */
-.bottom-bar {
-  position: absolute; bottom: 0; left: 0; right: 0;
-  background: linear-gradient(180deg, rgba(90,50,20,0.95), rgba(50,25,10,0.98));
-  border-top: 4px solid #d4a017; padding: 10px 8px;
-  display: flex; gap: 6px; z-index: 20;
-  box-shadow: 0 -4px 20px rgba(0,0,0,0.4); overflow-x: auto;
-}
-.bottom-bar::-webkit-scrollbar { height: 0; }
-.bbtn {
-  flex: 1; min-width: 68px;
-  background: linear-gradient(180deg, #fff8e7 0%, #ffd87a 100%);
-  border: 3px solid #d4a017; border-radius: 14px;
-  padding: 8px 4px; display: flex; flex-direction: column;
-  align-items: center; gap: 2px; cursor: pointer;
-  box-shadow: 0 3px 0 #b8860b, 0 4px 8px rgba(0,0,0,0.2);
-  position: relative; transition: transform 0.1s;
-}
-.bbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #b8860b; }
-.bicon { font-size: 24px; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2)); }
-.blabel { font-size: 11px; font-weight: 900; color: #3a2a1a; }
-.bbtn .badge {
-  position: absolute; top: -6px; right: -4px;
-  background: #ff3b6b; color: #fff; font-size: 10px; font-weight: 900;
-  padding: 2px 6px; border-radius: 999px; border: 2px solid #fff;
-  min-width: 18px; text-align: center;
-}
-.bbtn .badge.zero { display: none; }
-
-/* Modal */
-.modal-overlay {
-  position: absolute; inset: 0; background: rgba(0,0,0,0.65);
-  display: flex; align-items: center; justify-content: center;
-  z-index: 50; padding: 16px;
-}
-.modal-box {
-  background: linear-gradient(180deg, #fff8e7 0%, #ffe0a0 100%);
-  border: 4px solid #d4a017; border-radius: 20px;
-  width: 100%; max-width: 420px; max-height: 85vh;
-  display: flex; flex-direction: column;
-  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-}
-.modal-header {
-  background: linear-gradient(180deg, #ffd166 0%, #ffb840 100%);
-  border-radius: 16px 16px 0 0; padding: 12px 16px;
-  display: flex; justify-content: space-between; align-items: center;
-}
-.modal-header h3 { font-family: 'Fredoka', sans-serif; color: #3a2a1a; font-size: 18px; }
-.modal-close {
-  background: rgba(255,255,255,0.7); border: none;
-  width: 28px; height: 28px; border-radius: 50%;
-  font-size: 14px; font-weight: 900; cursor: pointer; color: #3a2a1a;
-}
-.modal-body { padding: 14px; overflow-y: auto; }
-.modal-body h4 { color: #3a2a1a; font-size: 14px; margin: 10px 0 6px; font-weight: 900; }
-
-/* Toast */
-.toast {
-  position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%);
-  background: rgba(0,0,0,0.88); color: #fff; padding: 10px 20px;
-  border-radius: 999px; font-size: 14px; font-weight: 800;
-  z-index: 60; pointer-events: none; opacity: 0; transition: opacity 0.25s;
-  white-space: nowrap; max-width: 90%; text-align: center;
-}
-.toast.show { opacity: 1; }
-
-/* Items */
-.item-row {
-  display: flex; justify-content: space-between; align-items: center;
-  background: #fff; border: 2px solid #e0c080; border-radius: 12px;
-  padding: 8px 12px; margin-bottom: 8px;
-}
-.item-left { display: flex; align-items: center; gap: 10px; }
-.item-emoji { font-size: 26px; }
-.item-info { display: flex; flex-direction: column; }
-.item-name { font-size: 13px; font-weight: 900; color: #3a2a1a; }
-.item-sub { font-size: 11px; font-weight: 700; color: #8a6a2a; }
-.item-btn {
-  background: linear-gradient(180deg, #7ed957 0%, #5ab840 100%);
-  color: #fff; border: none; padding: 8px 14px;
-  font-size: 12px; font-weight: 900; border-radius: 10px;
-  cursor: pointer; box-shadow: 0 3px 0 #3a8a2a;
-}
-.item-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #3a8a2a; }
-.item-btn:disabled { background: #aaa; box-shadow: 0 3px 0 #777; cursor: not-allowed; opacity: 0.7; }
-.item-btn.red { background: linear-gradient(180deg, #ff6b8a, #d4467e); box-shadow: 0 3px 0 #a03060; }
-
-/* Responsive */
-@media (max-width: 600px) {
-  .cell { width: 72px; height: 72px; }
-  .hud-pill { padding: 4px 8px; }
-  .hud-value { font-size: 13px; }
-  .xp-bar { width: 100px; }
-}
-@media (max-width: 400px) {
-  .cell { width: 58px; height: 58px; }
-}
+  // Factory — bakery
+  factoryBakery: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <!-- Base -->
+    <polygon points="50,15 92,50 50,85 8,50" fill="#8a6a2a" stroke="#5a4505" stroke-width="2"/>
+    <!-- Building -->
+    <rect x="30" y="35" width="40" height="30" fill="#d49a00" stroke="#8a6a0a" stroke-width="2"/>
+    <!-- Roof -->
+    <polygon points="30,35 50,20 70,35" fill="#
