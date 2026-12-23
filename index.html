@@ -1,1 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Township Clone — Farm & City Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
 
+<div id="app">
+
+  <!-- ===== START SCREEN ===== -->
+  <div id="screen-start" class="screen">
+    <div class="start-inner">
+      <div class="logo">🌾 TOWNSHIP CLONE 🌾</div>
+      <div class="subtitle">Farm • Factory • City</div>
+      <input type="text" id="instaInput" placeholder="@your_handle" maxlength="32">
+      <button class="btn-primary" onclick="startGame()">PLAY</button>
+      <div class="start-note">Progress auto-saves in your browser</div>
+    </div>
+  </div>
+
+  <!-- ===== GAME SCREEN ===== -->
+  <div id="screen-game" class="screen hidden">
+
+    <!-- Top HUD -->
+    <div class="top-hud">
+      <div class="hud-left">
+        <div class="hud-pill">
+          <span class="hud-icon">🏆</span>
+          <div class="hud-text">
+            <div class="hud-label">LEVEL</div>
+            <div class="hud-value" id="hudLevel">1</div>
+          </div>
+        </div>
+        <div class="xp-bar">
+          <div class="xp-fill" id="xpFill"></div>
+          <div class="xp-text" id="xpText">0/100 XP</div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-pill coins">
+          <span class="hud-icon">🪙</span>
+          <div class="hud-value" id="hudCoins">500</div>
+        </div>
+        <div class="hud-pill cash">
+          <span class="hud-icon">💎</span>
+          <div class="hud-value" id="hudCash">5</div>
+        </div>
+        <div class="hud-pill pop">
+          <span class="hud-icon">👥</span>
+          <div class="hud-value" id="hudPop">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Map / World -->
+    <div class="world-wrap">
+      <div id="world" class="world"></div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="bottom-bar">
+      <button class="bbtn" id="btnBarn" onclick="openBarn()">
+        <span class="bicon">🏚️</span>
+        <span class="blabel">Barn</span>
+        <span class="badge" id="barnBadge">0</span>
+      </button>
+      <button class="bbtn" id="btnShop" onclick="openShop()">
+        <span class="bicon">🛒</span>
+        <span class="blabel">Shop</span>
+      </button>
+      <button class="bbtn" id="btnOrders" onclick="openOrders()">
+        <span class="bicon">🚁</span>
+        <span class="blabel">Orders</span>
+        <span class="badge" id="ordersBadge">0</span>
+      </button>
+      <button class="bbtn" id="btnTrain" onclick="openTrain()">
+        <span class="bicon">🚂</span>
+        <span class="blabel">Train</span>
+      </button>
+      <button class="bbtn" id="btnBuild" onclick="openBuildMenu()">
+        <span class="bicon">🏗️</span>
+        <span class="blabel">Build</span>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ===== MODALS ===== -->
+  <div id="modalOverlay" class="modal-overlay hidden">
+    <div id="modalBox" class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">Title</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ===== TOAST ===== -->
+  <div id="toast" class="toast"></div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
